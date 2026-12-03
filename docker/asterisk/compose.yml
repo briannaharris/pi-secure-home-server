@@ -1,0 +1,24 @@
+# Asterisk PBX (PJSIP), VPN-only. WORK IN PROGRESS.
+# host networking => UFW applies (Docker isn't publishing ports here).
+# Allow SIP/RTP ONLY on the WireGuard interface, e.g.:
+#   sudo ufw allow in on wg0 to any port 5060 proto udp
+#   sudo ufw allow in on wg0 to any port 10000:20000 proto udp
+# Clients register to the Pi's WireGuard IP, never the public WAN IP.
+#
+# Setup:
+#   mkdir -p asterisk/{etc,lib,log,spool}
+#   cp asterisk.conf asterisk/etc/
+#   docker compose up -d && docker compose logs -f
+services:
+  asterisk:
+    image: andrius/asterisk:latest
+    container_name: asterisk
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./asterisk/etc:/etc/asterisk
+      - ./asterisk/lib:/var/lib/asterisk
+      - ./asterisk/log:/var/log/asterisk
+      - ./asterisk/spool:/var/spool/asterisk
+    environment:
+      - TZ=America/Denver
